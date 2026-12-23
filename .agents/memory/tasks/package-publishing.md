@@ -38,3 +38,8 @@ A package repository calls one workflow. A pull request is checked. A new versio
 
 - Landed: `upload/`, which creates a package for a group or adds a version to it. 5 tests pass against a local server.
 - Left: an upload to Roblox itself.
+
+### Task 3 — ci/package-workflow
+
+- Landed: `.github/workflows/package.yml`. The step that decides whether a version is new was run by itself in 12 cases.
+- Left: a run from a package repository, and an upload to Roblox.
