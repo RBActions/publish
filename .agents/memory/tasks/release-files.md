@@ -34,3 +34,8 @@ separate step that can run later for the same tag.
 
 - Landed: this record, written before the work.
 - Left: every other task.
+
+### Task 2 — feat/named-build
+
+- Landed: `build/`, which installs the pinned tools and builds `{name}.rbxm`, and an `upload/` that names the Roblox package like the file.
+- Left: a run on GitHub.

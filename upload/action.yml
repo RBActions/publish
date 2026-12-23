@@ -1,7 +1,10 @@
 name: Upload a Roblox package
-description: Uploads package.rbxm as the Roblox package that package.json describes.
+description: Uploads a .rbxm file as the Roblox package that package.json describes.
 
 inputs:
+  file:
+    description: The .rbxm file. Its name without .rbxm is the name of the package on Roblox.
+    required: true
   api-key:
     description: An Open Cloud key that can read and write the assets of the package's owner.
     required: true
@@ -18,4 +21,5 @@ runs:
       shell: bash
       env:
         ROBLOX_API_KEY: ${{ inputs.api-key }}
-      run: python3 "$GITHUB_ACTION_PATH/upload.py" package.json package.rbxm
+        FILE: ${{ inputs.file }}
+      run: python3 "$GITHUB_ACTION_PATH/upload.py" package.json "$FILE"

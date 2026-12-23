@@ -1,0 +1,32 @@
+name: Build a Roblox package
+description: Installs Rojo and StyLua as aftman.toml pins them, then builds the package as {name}.rbxm.
+
+outputs:
+  file:
+    description: The built file, named after the project in default.project.json, such as Membership.rbxm.
+    value: ${{ steps.build.outputs.file }}
+
+runs:
+  using: composite
+  steps:
+    - name: Install the tools
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        sed -En 's/^(rojo|stylua) = "(.*)@(.*)"$/\2 \3/p' aftman.toml | while read -r repository version; do
+          gh release download "v$version" --repo "$repository" --pattern '*linux-x86_64.zip' --dir "$RUNNER_TEMP/tools"
+        done
+        for archive in "$RUNNER_TEMP"/tools/*.zip; do
+          unzip -q "$archive" -d "$RUNNER_TEMP/bin"
+        done
+        chmod +x "$RUNNER_TEMP"/bin/*
+        echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+
+    - name: Build
+      id: build
+      shell: bash
+      run: |
+        file="$(jq -er .name default.project.json).rbxm"
+        rojo build --output "$file"
+        echo "file=$file" >> "$GITHUB_OUTPUT"

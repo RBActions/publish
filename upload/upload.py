@@ -1,8 +1,9 @@
 """Uploads a .rbxm file as the Roblox package that package.json describes.
 
-Usage: ROBLOX_API_KEY=... python upload.py package.json package.rbxm
+Usage: ROBLOX_API_KEY=... python upload.py package.json Membership.rbxm
 
-With roblox.assetId it adds a version to that package. Without it, it creates a package for roblox.groupId.
+With roblox.assetId it adds a version to that package. Without it, it creates a package for roblox.groupId,
+named like the file.
 """
 
 import json
@@ -12,6 +13,7 @@ import time
 import urllib.error
 import urllib.request
 import uuid
+from pathlib import Path
 
 API = "https://apis.roblox.com/assets/v1"
 POLL_SECONDS = 3
@@ -22,7 +24,7 @@ class UploadError(Exception):
     pass
 
 
-def describe(package):
+def describe(package, name):
     """Return the HTTP method, the path and the request that upload this package."""
     roblox = package.get("roblox", {})
     if roblox.get("assetId"):
@@ -32,18 +34,18 @@ def describe(package):
         raise UploadError("Set roblox.groupId in package.json: the Roblox group that will own the package.")
     return "POST", "/assets", {
         "assetType": "Model",
-        "displayName": package["name"],
+        "displayName": name,
         "description": package["description"],
         "creationContext": {"creator": {"groupId": str(roblox["groupId"])}},
     }
 
 
-def encode_form(request, model):
+def encode_form(request, file_name, model):
     """Return the content type and body of a form with the request and the file."""
     boundary = uuid.uuid4().hex
     body = (
         f'--{boundary}\r\nContent-Disposition: form-data; name="request"\r\n\r\n{json.dumps(request)}\r\n'
-        f'--{boundary}\r\nContent-Disposition: form-data; name="fileContent"; filename="package.rbxm"\r\n'
+        f'--{boundary}\r\nContent-Disposition: form-data; name="fileContent"; filename="{file_name}"\r\n'
         "Content-Type: model/x-rbxm\r\n\r\n"
     ).encode()
     return f"multipart/form-data; boundary={boundary}", body + model + f"\r\n--{boundary}--\r\n".encode()
@@ -77,11 +79,11 @@ def wait_for(operation, key):
     raise UploadError(f"Roblox did not finish in time ({path}). Look for the package on Roblox before a new try.")
 
 
-def report(package, asset):
+def report(name, asset, is_new):
     asset_id = asset["assetId"]
     revision = asset.get("revisionId", "?")
-    lines = [f"{package['name']} {package['version']} is Roblox asset {asset_id}, revision {revision}."]
-    if not package["roblox"].get("assetId"):
+    lines = [f"{name} is Roblox asset {asset_id}, revision {revision}."]
+    if is_new:
         lines.append(f'Add `"assetId": "{asset_id}"` to `roblox` in `package.json` before the next version.')
     print("\n".join(lines))
     for variable, text in (("GITHUB_STEP_SUMMARY", "\n\n".join(lines)), ("GITHUB_OUTPUT", f"asset-id={asset_id}")):
@@ -96,12 +98,11 @@ def main(package_path, model_path):
         raise UploadError("The secret ROBLOX_API_KEY is not set in this repository.")
     with open(package_path) as file:
         package = json.load(file)
-    with open(model_path, "rb") as file:
-        model = file.read()
+    model = Path(model_path)
 
-    method, path, request = describe(package)
-    operation = call(method, path, key, *encode_form(request, model))
-    report(package, wait_for(operation, key))
+    method, path, request = describe(package, model.stem)
+    operation = call(method, path, key, *encode_form(request, model.name, model.read_bytes()))
+    report(model.stem, wait_for(operation, key), is_new=method == "POST")
 
 
 if __name__ == "__main__":
