@@ -6,6 +6,9 @@ Each file is one universe, named {universe name}.json:
 
     {"universe-id": "123", "place-id": ["456", "789"]}
 
+A file named {universe name}-test.json is the test universe of that game. The game then gets a release only when someone
+asks for it.
+
 An empty id is skipped, so a file can wait for its ids. The usage above checks the files.
 """
 
@@ -14,6 +17,7 @@ import sys
 from pathlib import Path
 
 FIELDS = {"universe-id", "place-id"}
+TEST = "-test"  # the end of the name of a test universe
 
 
 class UniverseError(Exception):
@@ -44,6 +48,17 @@ def read(folder):
         except UniverseError as error:
             raise UniverseError(f"{path}: {error}") from error
     return found
+
+
+def for_release(found):
+    """The test universes, and the games without one."""
+    names = {name for name, _, _ in found}
+    return [entry for entry in found if entry[0] + TEST not in names]
+
+
+def for_games(found):
+    """The games, without their test universes."""
+    return [entry for entry in found if not entry[0].endswith(TEST)]
 
 
 if __name__ == "__main__":
