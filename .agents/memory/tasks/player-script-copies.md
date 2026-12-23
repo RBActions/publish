@@ -1,6 +1,6 @@
 # Copies of player scripts
 
-**Status:** in progress
+**Status:** done
 
 ## Goal
 
@@ -23,9 +23,9 @@ A place takes a package however often one went there before.
 
 | # | Title | Scope | Branch | Files / areas | PR |
 |---|---|---|---|---|---|
-| 1 | Plan the copies of player scripts | This record | `plan/player-script-copies` | `.agents/memory/tasks/player-script-copies.md` | |
-| 2 | Keep places small enough to save | Remove the copies that each run adds, and say why a save fails | `fix/script-copies` | `deploy/`, `README.md`, `AGENTS.md` | |
-| 3 | Release 0.5.1 | Release notes, close the record. Patch: a fix | `release/0.5.1` | `wiki/logs/0/5/1/CHANGELOG.md` | |
+| 1 | Plan the copies of player scripts | This record | `plan/player-script-copies` | `.agents/memory/tasks/player-script-copies.md` | #22 |
+| 2 | Keep places small enough to save | Remove the copies that each run adds, and say why a save fails | `fix/script-copies` | `deploy/`, `README.md`, `AGENTS.md` | #23 |
+| 3 | Release 0.5.1 | Release notes, close the record. Patch: a fix | `release/0.5.1` | `wiki/logs/0/5/1/CHANGELOG.md` | #24 |
 
 ## Progress
 
@@ -38,3 +38,8 @@ A place takes a package however often one went there before.
 
 - Landed: removal of the copies, and a clear message.
 - Left: a run on the shared test place, after the merge.
+
+### Task 3 — release/0.5.1
+
+- Landed: the release notes, the PR column above, and this closing entry.
+- Left: nothing.
