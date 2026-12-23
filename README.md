@@ -10,8 +10,8 @@ packages are in several. Keep keys and package code out of it.
 | Shared workflow | When | What happens |
 |---|---|---|
 | `check.yml` | Pull request, push to the default branch | Builds the package with Rojo and checks the formatting with StyLua |
-| `tag.yml` | A pull request from a `release/` branch is merged | Creates the tag `v{version}` and starts `publish.yml` |
-| `publish.yml` | Started by `tag.yml`, or by hand for a tag | Creates a GitHub release with the built file, such as `AuraMarket.rbxm`, then uploads it to Roblox |
+| `tag.yml` | A pull request from a `release/` branch is merged | Creates the tag `v{version}`, unless it exists, and starts `publish.yml` |
+| `publish.yml` | Started by `tag.yml`, or by hand for a tag | Creates a GitHub release with the built file, such as `AuraMarket.rbxm`, then uploads it to Roblox. Skips what exists |
 
 The upload to Roblox waits until `package.json` names the Roblox group. Until then a release has only the file.
 The upload does not put the package on the Creator Store. It appears among the packages of the group that owns it.

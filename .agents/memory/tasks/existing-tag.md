@@ -30,3 +30,8 @@ A tag that exists is left alone. So is a GitHub release that already has the fil
 
 - Landed: this record, written before the work.
 - Left: every other task.
+
+### Task 2 — fix/existing-tag
+
+- Landed: `tag.yml` and `publish.yml` skip what exists. Both steps were run by themselves with and without it.
+- Left: nothing.

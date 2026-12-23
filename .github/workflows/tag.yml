@@ -19,15 +19,19 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.merge_commit_sha }}
 
-      - name: Create the tag
+      - name: Create the tag, unless it exists
         id: tag
         run: |
           tag="v$(jq -er .version package.json)"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          if [ -n "$(git ls-remote origin "refs/tags/$tag")" ]; then
+            echo "::notice::$tag already exists, so it stays as it is."
+            exit
+          fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git tag -a "$tag" -m "$tag"
           git push origin "$tag"
-          echo "tag=$tag" >> "$GITHUB_OUTPUT"
 
       # GitHub starts no workflow for a tag that a workflow pushed, so this starts it by name.
       - name: Start the publishing
