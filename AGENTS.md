@@ -20,6 +20,7 @@ The shared GitHub Actions steps that check a Roblox package, upload it to Roblox
 | `upload/upload.py` | Sends one file to Roblox Open Cloud and waits for the result |
 | `deploy/universes.py` | Reads and checks the universe files of a package |
 | `deploy/check/action.yml` | Makes that check a step |
+| `deploy/deploy.py` | Runs `install.luau` in every place and waits for the result |
 | `deploy/install.luau` | Runs inside a place: replaces the package and saves the place |
 | `tests/` | Tests, run with `python3 -m unittest discover tests` |
 | `wiki/logs/` | Release notes, one folder per version |
