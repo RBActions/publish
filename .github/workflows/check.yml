@@ -1,0 +1,38 @@
+# Checks a package: it builds, and its code is formatted.
+name: Check
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build
+        id: build
+        uses: RBActions/publish/build@master
+
+      - name: Check the formatting
+        run: stylua --check src
+
+      - name: Check that a release branch carries its version
+        if: startsWith(github.head_ref, 'release/')
+        env:
+          BRANCH: ${{ github.head_ref }}
+        run: |
+          version=$(jq -er .version package.json)
+          if [ "$BRANCH" != "release/$version" ]; then
+            echo "::error file=package.json::The branch is $BRANCH, but the version in package.json is $version."
+            exit 1
+          fi
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: package
+          path: ${{ steps.build.outputs.file }}

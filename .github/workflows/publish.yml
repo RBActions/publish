@@ -1,0 +1,117 @@
+# Publishes one tagged version: a GitHub release with the .rbxm file, then the Roblox package.
+# It can run again for the same tag, and does only what is missing.
+name: Publish
+
+on:
+  workflow_call:
+    inputs:
+      tag:
+        description: The tag of the version, such as v1.2.0.
+        required: true
+        type: string
+    secrets:
+      ROBLOX_API_KEY:
+        description: An Open Cloud key that can read and write the assets of the package's owner.
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      file: ${{ steps.build.outputs.file }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: refs/tags/${{ inputs.tag }}
+      - id: build
+        uses: RBActions/publish/build@master
+      - uses: actions/upload-artifact@v7
+        with:
+          name: package
+          path: ${{ steps.build.outputs.file }}
+
+  github:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ inputs.tag }}
+      FILE: ${{ needs.build.outputs.file }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: refs/tags/${{ inputs.tag }}
+      - uses: actions/download-artifact@v8
+        with:
+          name: package
+      - name: Create the GitHub release
+        run: |
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release upload "$TAG" "$FILE" --clobber
+            exit
+          fi
+          version=${TAG#v}
+          tail -n +2 "wiki/logs/${version//.//}/CHANGELOG.md" > "$RUNNER_TEMP/notes.md"
+          gh release create "$TAG" "$FILE" --verify-tag --title "$TAG" --notes-file "$RUNNER_TEMP/notes.md"
+
+  roblox:
+    needs: [build, github]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ inputs.tag }}
+    steps:
+      # The Roblox ids come from the default branch, because they can be added after the version was tagged.
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+
+      - name: Decide if Roblox needs this version
+        id: decide
+        run: |
+          decide() { echo "upload=$1" >> "$GITHUB_OUTPUT"; echo "::notice::$2"; exit; }
+          notes=$(gh release view "$TAG" --json body --jq .body)
+          case "$notes" in *"Roblox asset "*) decide false "$TAG is already on Roblox." ;; esac
+          if jq -e .roblox.assetId package.json > /dev/null; then decide true "Adding $TAG to the Roblox package."; fi
+          if ! jq -e .roblox.groupId package.json > /dev/null; then
+            decide false "Not uploaded to Roblox: package.json has no roblox.groupId yet."
+          fi
+          uploaded=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases" --jq '.[] | select(.body // "" | contains("Roblox asset ")) | .tag_name')
+          if [ -n "$uploaded" ]; then
+            echo "::error file=package.json::An earlier version is on Roblox. Set roblox.assetId, or this one becomes a second package."
+            exit 1
+          fi
+          decide true "Creating the Roblox package with $TAG."
+
+      - uses: actions/download-artifact@v8
+        if: steps.decide.outputs.upload == 'true'
+        with:
+          name: package
+
+      - name: Upload to Roblox
+        id: roblox
+        if: steps.decide.outputs.upload == 'true'
+        uses: RBActions/publish/upload@master
+        with:
+          file: ${{ needs.build.outputs.file }}
+          api-key: ${{ secrets.ROBLOX_API_KEY }}
+
+      - name: Write the asset id in the GitHub release
+        if: steps.decide.outputs.upload == 'true'
+        env:
+          ASSET_ID: ${{ steps.roblox.outputs.asset-id }}
+        run: |
+          { gh release view "$TAG" --json body --jq .body; printf '\nRoblox asset %s\n' "$ASSET_ID"; } > "$RUNNER_TEMP/notes.md"
+          gh release edit "$TAG" --notes-file "$RUNNER_TEMP/notes.md"
