@@ -52,13 +52,13 @@ class UploadTest(unittest.TestCase):
 
     def upload(self, roblox, *answers, key="secret"):
         self.answers = list(answers)
-        package = {"name": "Membership", "version": "1.2.3", "description": "Who is a member", "roblox": roblox}
+        package = {"version": "1.2.3", "description": "Who is a member", "roblox": roblox}
         (self.folder / "package.json").write_text(json.dumps(package))
-        (self.folder / "package.rbxm").write_bytes(MODEL)
+        (self.folder / "Membership.rbxm").write_bytes(MODEL)
         environment = {"ROBLOX_API_KEY": key, "GITHUB_OUTPUT": str(self.folder / "output")}
         printed = io.StringIO()
         with mock.patch.dict(os.environ, environment, clear=True), contextlib.redirect_stdout(printed):
-            upload.main(self.folder / "package.json", self.folder / "package.rbxm")
+            upload.main(self.folder / "package.json", self.folder / "Membership.rbxm")
         return printed.getvalue()
 
     def test_creates_a_package_for_the_group(self):
@@ -66,6 +66,7 @@ class UploadTest(unittest.TestCase):
         method, path, key, body = self.seen[0]
         self.assertEqual((method, path, key), ("POST", "/assets", "secret"))
         self.assertIn(b'"creator": {"groupId": "7"}', body)
+        self.assertIn(b'"displayName": "Membership"', body)
         self.assertIn(b"\r\n\r\n" + MODEL + b"\r\n--", body)
         self.assertEqual([seen[:2] for seen in self.seen[1:]], [("GET", "/operations/1")] * 2)
         self.assertIn('"assetId": "42"', printed)

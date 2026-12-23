@@ -92,6 +92,7 @@ jobs:
         id: roblox
         uses: RBActions/publish/upload@master
         with:
+          file: package.rbxm
           api-key: ${{ secrets.ROBLOX_API_KEY }}
 
       - name: Tag the version
