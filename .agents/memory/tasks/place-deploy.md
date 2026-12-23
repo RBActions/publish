@@ -1,6 +1,6 @@
 # Deploy into places
 
-**Status:** in progress
+**Status:** done
 
 ## Goal
 
@@ -25,10 +25,10 @@ A merged package reaches the places that use it, without anyone opening Studio.
 
 | # | Title | Scope | Branch | Files / areas | PR |
 |---|---|---|---|---|---|
-| 1 | Plan the deploy into places | This record | `plan/place-deploy` | `.agents/memory/tasks/place-deploy.md` | |
-| 2 | Read the places of a package from files | The files in `.github/universe/` and their check on every pull request | `feat/universe-files` | `deploy/universes.py`, `deploy/check/`, `check.yml` | |
-| 3 | Put a merged package in its places | The script that runs in a place, what starts it, and the workflow | `feat/place-deploy` | `deploy/`, `.github/workflows/deploy.yml` | |
-| 4 | Release 0.4.0 | Release notes, close the record. Minor: a new shared workflow | `release/0.4.0` | `wiki/logs/0/4/0/CHANGELOG.md` | |
+| 1 | Plan the deploy into places | This record | `plan/place-deploy` | `.agents/memory/tasks/place-deploy.md` | #15 |
+| 2 | Read the places of a package from files | The files in `.github/universe/` and their check on every pull request | `feat/universe-files` | `deploy/universes.py`, `deploy/check/`, `check.yml` | #16 |
+| 3 | Put a merged package in its places | The script that runs in a place, what starts it, and the workflow | `feat/place-deploy` | `deploy/`, `.github/workflows/deploy.yml` | #17 |
+| 4 | Release 0.4.0 | Release notes, close the record. Minor: a new shared workflow | `release/0.4.0` | `wiki/logs/0/4/0/CHANGELOG.md` | #18 |
 
 ## Progress
 
@@ -46,3 +46,8 @@ A merged package reaches the places that use it, without anyone opening Studio.
 
 - Landed: `install.luau`, `deploy.py` with its tests, the action, and the shared workflow. The script ran in a simulated engine: new, replace, too late, a failed save.
 - Left: a first run in a real place, which needs the key of the owner.
+
+### Task 4 — release/0.4.0
+
+- Landed: the release notes, the PR column above, and this closing entry.
+- Left: nothing.
