@@ -1,9 +1,9 @@
 """Uploads a .rbxm file as the Roblox package that package.json describes.
 
-Usage: ROBLOX_API_KEY=... python upload.py package.json Membership.rbxm
+Usage: ROBLOX_API_KEY=... ROBLOX_GROUP_ID=... python upload.py package.json Membership.rbxm
 
-With roblox.assetId it adds a version to that package. Without it, it creates a package for roblox.groupId,
-named like the file.
+With roblox.assetId it adds a version to that package. Without it, it creates a package for the group in
+ROBLOX_GROUP_ID, named like the file.
 """
 
 import json
@@ -24,19 +24,19 @@ class UploadError(Exception):
     pass
 
 
-def describe(package, name):
+def describe(package, name, group_id):
     """Return the HTTP method, the path and the request that upload this package."""
-    roblox = package.get("roblox", {})
-    if roblox.get("assetId"):
-        asset_id = str(roblox["assetId"])
+    asset_id = package.get("roblox", {}).get("assetId")
+    if asset_id:
+        asset_id = str(asset_id)
         return "PATCH", f"/assets/{asset_id}", {"assetType": "Model", "assetId": asset_id}
-    if not roblox.get("groupId"):
-        raise UploadError("Set roblox.groupId in package.json: the Roblox group that will own the package.")
+    if not group_id.isdigit():
+        raise UploadError("Set the variable ROBLOX_GROUP_ID of this repository to the number of the Roblox group.")
     return "POST", "/assets", {
         "assetType": "Model",
         "displayName": name,
         "description": package["description"],
-        "creationContext": {"creator": {"groupId": str(roblox["groupId"])}},
+        "creationContext": {"creator": {"groupId": group_id}},
     }
 
 
@@ -100,7 +100,7 @@ def main(package_path, model_path):
         package = json.load(file)
     model = Path(model_path)
 
-    method, path, request = describe(package, model.stem)
+    method, path, request = describe(package, model.stem, os.environ.get("ROBLOX_GROUP_ID", "").strip())
     operation = call(method, path, key, *encode_form(request, model.name, model.read_bytes()))
     report(model.stem, wait_for(operation, key), is_new=method == "POST")
 

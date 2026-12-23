@@ -32,3 +32,8 @@ Each package repository says which Roblox group owns its package, without a comm
 
 - Landed: this record, written before the work.
 - Left: every other task.
+
+### Task 2 — feat/group-id
+
+- Landed: `publish.yml` takes `group-id`, and the upload reads it from `ROBLOX_GROUP_ID`. The tests pass, and the step that decides was run by itself in five cases.
+- Left: the packages have to pass the variable in their own `publish.yml`.

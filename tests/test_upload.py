@@ -50,19 +50,19 @@ class UploadTest(unittest.TestCase):
         for name, value in (("API", f"http://127.0.0.1:{server.server_port}"), ("POLL_SECONDS", 0), ("POLLS", 3)):
             self.enterContext(mock.patch.object(upload, name, value))
 
-    def upload(self, roblox, *answers, key="secret"):
+    def upload(self, asset, *answers, key="secret", group="7"):
         self.answers = list(answers)
-        package = {"version": "1.2.3", "description": "Who is a member", "roblox": roblox}
+        package = {"version": "1.2.3", "description": "Who is a member", "roblox": asset}
         (self.folder / "package.json").write_text(json.dumps(package))
         (self.folder / "Membership.rbxm").write_bytes(MODEL)
-        environment = {"ROBLOX_API_KEY": key, "GITHUB_OUTPUT": str(self.folder / "output")}
+        environment = {"ROBLOX_API_KEY": key, "ROBLOX_GROUP_ID": group, "GITHUB_OUTPUT": str(self.folder / "output")}
         printed = io.StringIO()
         with mock.patch.dict(os.environ, environment, clear=True), contextlib.redirect_stdout(printed):
             upload.main(self.folder / "package.json", self.folder / "Membership.rbxm")
         return printed.getvalue()
 
     def test_creates_a_package_for_the_group(self):
-        printed = self.upload({"groupId": 7}, WAITING, WAITING, (200, DONE))
+        printed = self.upload({}, WAITING, WAITING, (200, DONE))
         method, path, key, body = self.seen[0]
         self.assertEqual((method, path, key), ("POST", "/assets", "secret"))
         self.assertIn(b'"creator": {"groupId": "7"}', body)
@@ -73,7 +73,7 @@ class UploadTest(unittest.TestCase):
         self.assertEqual((self.folder / "output").read_text(), "asset-id=42\n")
 
     def test_adds_a_version_to_the_package(self):
-        printed = self.upload({"groupId": 7, "assetId": "42"}, (200, DONE))
+        printed = self.upload({"assetId": "42"}, (200, DONE))
         self.assertEqual(self.seen[0][:2], ("PATCH", "/assets/42"))
         self.assertNotIn("before the next version", printed)
 
@@ -82,18 +82,19 @@ class UploadTest(unittest.TestCase):
         self.assertEqual(len(self.seen), 3)
 
     def test_stops_with_the_reason(self):
-        for roblox, answers, reason in (
-            ({}, [], "groupId"),
-            ({"groupId": 7}, [(403, {"message": "no permission"})], "403.*no permission"),
-            ({"groupId": 7}, [(200, REFUSED)], "bad file"),
-            ({"groupId": 7}, [WAITING] * 4, "did not finish"),
+        for group, answers, reason in (
+            ("", [], "ROBLOX_GROUP_ID"),
+            ("my group", [], "ROBLOX_GROUP_ID"),
+            ("7", [(403, {"message": "no permission"})], "403.*no permission"),
+            ("7", [(200, REFUSED)], "bad file"),
+            ("7", [WAITING] * 4, "did not finish"),
         ):
             with self.subTest(reason), self.assertRaisesRegex(upload.UploadError, reason):
-                self.upload(roblox, *answers)
+                self.upload({}, *answers, group=group)
 
     def test_needs_a_key(self):
         with self.assertRaisesRegex(upload.UploadError, "ROBLOX_API_KEY"):
-            self.upload({"groupId": 7}, key=" ")
+            self.upload({}, key=" ")
         self.assertEqual(self.seen, [])
 
 

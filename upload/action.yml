@@ -8,6 +8,8 @@ inputs:
   api-key:
     description: An Open Cloud key that can read and write the assets of the package's owner.
     required: true
+  group-id:
+    description: The Roblox group that will own a new package. Not needed once package.json has roblox.assetId.
 
 outputs:
   asset-id:
@@ -21,5 +23,6 @@ runs:
       shell: bash
       env:
         ROBLOX_API_KEY: ${{ inputs.api-key }}
+        ROBLOX_GROUP_ID: ${{ inputs.group-id }}
         FILE: ${{ inputs.file }}
       run: python3 "$GITHUB_ACTION_PATH/upload.py" package.json "$FILE"
