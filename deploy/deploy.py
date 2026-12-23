@@ -1,8 +1,9 @@
 """Puts a built package into Roblox places. The rest of each place stays as it is.
 
-Usage: python deploy.py Agents.rbxm BUILD release|test
+Usage: python deploy.py Agents.rbxm BUILD release|games|test
 
-"release" uses the files in .github/universe. "test" uses the environment: the universe UNIVERSE_TEST_ID, and the
+"release" uses the files in .github/universe, but a game with a test universe gets it only there. "games" uses the same
+files without the test universes. "test" uses the environment: the universe UNIVERSE_TEST_ID, and the
 places in PLACE_TEST_ID and PLACE_TEST_GLOBAL_ID, which can each be several with commas between them. BUILD is
 written on the object in the place. The key is ROBLOX_API_KEY.
 """
@@ -48,6 +49,13 @@ def test_targets(environment):
     universe = environment.get("UNIVERSE_TEST_ID", "").strip()
     places = f'{environment.get("PLACE_TEST_ID", "")},{environment.get("PLACE_TEST_GLOBAL_ID", "")}'.split(",")
     return [("test", *universes.parse(json.dumps({"universe-id": universe, "place-id": places})))]
+
+
+def targets_of(kind):
+    if kind == "test":
+        return test_targets(os.environ)
+    choose = {"release": universes.for_release, "games": universes.for_games}[kind]
+    return choose(universes.read(UNIVERSES))
 
 
 def list_places(targets):
@@ -113,9 +121,9 @@ def install(key, universe, place, script):
 
 def main(model_path, build, kind):
     model = Path(model_path)
-    places = list_places(universes.read(UNIVERSES) if kind == "release" else test_targets(os.environ))
+    places = list_places(targets_of(kind))
     if not places:
-        where = UNIVERSES if kind == "release" else "the secrets UNIVERSE_TEST_ID and PLACE_TEST_ID"
+        where = "the secrets UNIVERSE_TEST_ID and PLACE_TEST_ID" if kind == "test" else UNIVERSES
         print(f"::notice::No place has {model.stem} yet: {where} has no ids.")
         return
     key = os.environ.get("ROBLOX_API_KEY", "").strip()
