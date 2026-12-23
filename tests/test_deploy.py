@@ -97,8 +97,17 @@ class DeployTest(unittest.TestCase):
         self.deploy(done("saved"), done("saved"), kind="release")
         self.assertEqual([path.split("/")[2:5] for path in self.paths()], [["5", "places", "6"], ["5", "places", "7"]])
 
+    def test_sends_a_release_to_a_game_after_its_test_universe(self):
+        (self.universes / "arena.json").write_text('{"universe-id": "5", "place-id": ["6"]}')
+        (self.universes / "arena-test.json").write_text('{"universe-id": "7", "place-id": ["8"]}')
+        for kind, place in (("release", "8"), ("games", "6")):
+            with self.subTest(kind):
+                self.seen.clear()
+                self.deploy(done("saved"), kind=kind)
+                self.assertEqual([path.split("/")[4] for path in self.paths()], [place])
+
     def test_changes_nothing_without_ids(self):
-        for kind, environment in (("release", TEST), ("test", {}), ("test", {"UNIVERSE_TEST_ID": "1"})):
+        for kind, environment in (("release", TEST), ("games", TEST), ("test", {}), ("test", {"UNIVERSE_TEST_ID": "1"})):
             with self.subTest(kind=kind, environment=environment):
                 self.deploy(kind=kind, environment=environment, key="")
                 self.assertIn("::notice::", self.printed)

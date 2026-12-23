@@ -9,7 +9,7 @@ inputs:
     description: What was built, such as a version. It is written on the object.
     required: true
   kind:
-    description: release, for the places in .github/universe, or test, for the test places.
+    description: release or games, for the places in .github/universe, or test, for the test places. deploy.py explains them.
     required: true
   api-key:
     description: An Open Cloud key that can run scripts in the places.

@@ -43,5 +43,15 @@ class UniversesTest(unittest.TestCase):
             universes.read(folder)
 
 
+    def test_a_test_universe_holds_the_game_back(self):
+        found = [(name, "1", ["2"]) for name in ("arena", "zoo", "zoo-test")]
+        self.assertEqual([name for name, _, _ in universes.for_release(found)], ["arena", "zoo-test"])
+        self.assertEqual([name for name, _, _ in universes.for_games(found)], ["arena", "zoo"])
+
+    def test_a_test_universe_without_ids_holds_the_game_back_too(self):
+        found = [("zoo", "1", ["2"]), ("zoo-test", "", [])]
+        self.assertEqual(universes.for_release(found), [("zoo-test", "", [])])
+
+
 if __name__ == "__main__":
     unittest.main()

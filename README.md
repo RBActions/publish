@@ -12,7 +12,7 @@ packages are in several. Keep keys and package code out of it.
 | `check.yml` | Pull request, push to the default branch | Builds the package with Rojo and checks the formatting with StyLua and the files in `.github/universe/` |
 | `tag.yml` | A pull request from a `release/` branch is merged | Creates the tag `v{version}`, unless it exists, and starts `publish.yml` |
 | `publish.yml` | Started by `tag.yml`, or by hand for a tag | Creates a GitHub release with the built file, such as `AuraMarket.rbxm`, then uploads it to Roblox. Skips what exists |
-| `deploy.yml` | Any merged pull request, or by hand | A merge from a `release/` branch puts the package in the places of `.github/universe/`. Any other merge, and a run by hand, puts it in the test places |
+| `deploy.yml` | Any merged pull request, or by hand | Puts the package in [its places](#put-a-package-in-its-places) |
 
 The upload to Roblox waits until the repository has the variable `ROBLOX_GROUP_ID`. Until then a release has only the file.
 The upload does not put the package on the Creator Store. It appears among the packages of the group that owns it.
@@ -132,9 +132,22 @@ Each game is one file, `.github/universe/{universe_name}.json`, in the repositor
 }
 ```
 
-The file name is only for people. An empty id is skipped, so a file can wait for its ids.
+The file name is only for people, except `-test` at its end: see below. An empty id is skipped, so a file can wait for its ids.
 
 ## Put a package in its places
+
+| What happened | Where the package goes |
+|---|---|
+| A `release/` branch was merged | Every game in `.github/universe/`. A game with a test universe gets it only there |
+| **Run workflow** on a tag, such as `v0.3.0` | Every game, without the test universes |
+| Any other merge, or **Run workflow** on a branch | The test places from the secrets |
+
+A game is `{universe_name}.json`, and its test universe is `{universe_name}-test.json` beside it, with the same fields.
+A test universe has player data of its own, so try the update from the old version there. Then bring it to the game:
+
+1. Open **Actions** > **Deploy** in the repository of the package and choose **Run workflow**.
+2. Under **Use workflow from**, choose **Tags** and the version.
+3. Press **Run workflow**. An older version works the same way, to go back.
 
 The object in `ServerScriptService` with the name of the package is replaced, or added. Nothing else in the place
 changes. The place is then saved and published, so new servers run the new version. Servers that are already running
