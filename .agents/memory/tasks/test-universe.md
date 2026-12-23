@@ -33,3 +33,8 @@ A game can try a release with player data of its own before its players get it.
 
 - Landed: this record, written before the work.
 - Left: every other task.
+
+### Task 2 — feat/test-universe
+
+- Landed: `-test` files, the kind `games`, and runs on a tag.
+- Left: a run on a real game: there is no file with ids yet.

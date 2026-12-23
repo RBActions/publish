@@ -1,5 +1,6 @@
-# Puts a package into Roblox places after a merge. A merged release/ branch goes to the places in .github/universe.
-# Any other merge, and a run by hand, goes to the test places.
+# Puts a package into Roblox places. A merged release/ branch goes to the places in .github/universe, but a game with a
+# test universe gets it only there. A run by hand on a tag then brings that version to the games. Any other merge, and a
+# run by hand on a branch, goes to the test places.
 name: Deploy
 
 on:
@@ -21,7 +22,7 @@ permissions:
 concurrency:
   group: >-
     deploy-${{ github.event_name == 'pull_request' && !github.event.pull_request.merged && github.run_id
-    || startsWith(github.head_ref, 'release/') && 'release' || 'test' }}
+    || (startsWith(github.head_ref, 'release/') || github.ref_type == 'tag') && 'release' || 'test' }}
 
 jobs:
   build:
@@ -51,9 +52,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
+      # Only for the universe files. A tag has old ones: a game can be added after the release.
       - uses: actions/checkout@v7
         with:
-          ref: ${{ github.event.pull_request.merge_commit_sha || github.sha }}
+          ref: ${{ github.event.pull_request.merge_commit_sha || github.event.repository.default_branch }}
       - uses: actions/download-artifact@v8
         with:
           name: package
@@ -61,7 +63,8 @@ jobs:
         with:
           file: ${{ needs.build.outputs.file }}
           build: ${{ needs.build.outputs.name }}
-          kind: ${{ startsWith(github.head_ref, 'release/') && 'release' || 'test' }}
+          kind: >-
+            ${{ startsWith(github.head_ref, 'release/') && 'release' || github.ref_type == 'tag' && 'games' || 'test' }}
           api-key: ${{ secrets.ROBLOX_API_KEY }}
           universe-test-id: ${{ secrets.UNIVERSE_TEST_ID }}
           place-test-id: ${{ secrets.PLACE_TEST_ID }}
