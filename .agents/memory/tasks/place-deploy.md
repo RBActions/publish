@@ -41,3 +41,8 @@ A merged package reaches the places that use it, without anyone opening Studio.
 
 - Landed: the reader with its tests, and the check in `check.yml`, which packages without such files skip.
 - Left: nothing.
+
+### Task 3 — feat/place-deploy
+
+- Landed: `install.luau`, `deploy.py` with its tests, the action, and the shared workflow. The script ran in a simulated engine: new, replace, too late, a failed save.
+- Left: a first run in a real place, which needs the key of the owner.

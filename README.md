@@ -12,13 +12,14 @@ packages are in several. Keep keys and package code out of it.
 | `check.yml` | Pull request, push to the default branch | Builds the package with Rojo and checks the formatting with StyLua and the files in `.github/universe/` |
 | `tag.yml` | A pull request from a `release/` branch is merged | Creates the tag `v{version}`, unless it exists, and starts `publish.yml` |
 | `publish.yml` | Started by `tag.yml`, or by hand for a tag | Creates a GitHub release with the built file, such as `AuraMarket.rbxm`, then uploads it to Roblox. Skips what exists |
+| `deploy.yml` | Any merged pull request, or by hand | A merge from a `release/` branch puts the package in the places of `.github/universe/`. Any other merge, and a run by hand, puts it in the test places |
 
 The upload to Roblox waits until the repository has the variable `ROBLOX_GROUP_ID`. Until then a release has only the file.
 The upload does not put the package on the Creator Store. It appears among the packages of the group that owns it.
 
 ## Use it in a package
 
-1. Add three files to `.github/workflows/`.
+1. Add four files to `.github/workflows/`.
 
    `check.yml`:
 
@@ -78,6 +79,28 @@ The upload does not put the package on the Creator Store. It appears among the p
          ROBLOX_API_KEY: ${{ secrets.ROBLOX_API_KEY }}
    ```
 
+   `deploy.yml`:
+
+   ```yaml
+   name: Deploy
+
+   on:
+     pull_request:
+       types: [closed]
+     workflow_dispatch:
+
+   jobs:
+     deploy:
+       uses: RBActions/publish/.github/workflows/deploy.yml@master
+       permissions:
+         contents: read
+       secrets:
+         ROBLOX_API_KEY: ${{ secrets.ROBLOX_API_KEY }}
+         UNIVERSE_TEST_ID: ${{ secrets.UNIVERSE_TEST_ID }}
+         PLACE_TEST_ID: ${{ secrets.PLACE_TEST_ID }}
+         PLACE_TEST_GLOBAL_ID: ${{ secrets.PLACE_TEST_GLOBAL_ID }}
+   ```
+
 2. Add `package.json`:
 
    ```json
@@ -110,6 +133,34 @@ Each game is one file, `.github/universe/{universe_name}.json`, in the repositor
 ```
 
 The file name is only for people. An empty id is skipped, so a file can wait for its ids.
+
+## Put a package in its places
+
+The object in `ServerScriptService` with the name of the package is replaced, or added. Nothing else in the place
+changes. The place is then saved and published, so new servers run the new version. Servers that are already running
+keep the old one until they restart.
+
+Set this up once:
+
+1. Give the key in `ROBLOX_API_KEY` the permission **luau-execution-sessions** with **write**, for every universe
+   that gets packages. The key must belong to a person, not to a group.
+2. Turn on **Allow place to be updated using Save Place API** in the settings of every place.
+3. Add the repository secrets for the test places. [`RBEngine/tools`](https://github.com/RBEngine/tools) sets them
+   in every repository.
+
+   | Secret | Value |
+   |---|---|
+   | `UNIVERSE_TEST_ID` | The universe of the test places. Without it, a merge that is no release changes no place |
+   | `PLACE_TEST_ID` | The test place of this package, or several with commas between them |
+   | `PLACE_TEST_GLOBAL_ID` | Optional. A test place that every package goes to |
+
+Good to know:
+
+* It starts from the newest saved version of the place and publishes the result. Changes that someone saved in Studio
+  without publishing go live with it.
+* Roblox refuses to save while someone edits the place with Team Create. Close Studio and run the job again.
+* Two packages can go to one place at the same time. The second one waits and starts from the new version.
+* A place that failed does not stop the others. **Re-run jobs** on the Actions page tries again.
 
 ## Upload to Roblox
 
