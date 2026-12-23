@@ -1,6 +1,6 @@
 # Test universes for a game
 
-**Status:** in progress
+**Status:** done
 
 ## Goal
 
@@ -23,9 +23,9 @@ A game can try a release with player data of its own before its players get it.
 
 | # | Title | Scope | Branch | Files / areas | PR |
 |---|---|---|---|---|---|
-| 1 | Plan the test universes for a game | This record | `plan/test-universe` | `.agents/memory/tasks/test-universe.md` | |
-| 2 | Send a release to the test universe of a game first | Which places a release and a run on a tag go to | `feat/test-universe` | `deploy/`, `.github/workflows/deploy.yml`, `README.md` | |
-| 3 | Release 0.5.0 | Release notes, close the record. Minor: a new file name with a meaning | `release/0.5.0` | `wiki/logs/0/5/0/CHANGELOG.md` | |
+| 1 | Plan the test universes for a game | This record | `plan/test-universe` | `.agents/memory/tasks/test-universe.md` | #19 |
+| 2 | Send a release to the test universe of a game first | Which places a release and a run on a tag go to | `feat/test-universe` | `deploy/`, `.github/workflows/deploy.yml`, `README.md` | #20 |
+| 3 | Release 0.5.0 | Release notes, close the record. Minor: a new file name with a meaning | `release/0.5.0` | `wiki/logs/0/5/0/CHANGELOG.md` | #21 |
 
 ## Progress
 
@@ -38,3 +38,8 @@ A game can try a release with player data of its own before its players get it.
 
 - Landed: `-test` files, the kind `games`, and runs on a tag.
 - Left: a run on a real game: there is no file with ids yet.
+
+### Task 3 — release/0.5.0
+
+- Landed: the release notes, the PR column above, and this closing entry.
+- Left: nothing.
