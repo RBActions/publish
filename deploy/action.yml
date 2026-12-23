@@ -1,0 +1,35 @@
+name: Deploy a package into Roblox places
+description: Puts a .rbxm file into ServerScriptService of each place and publishes the place.
+
+inputs:
+  file:
+    description: The .rbxm file. Its name without .rbxm is the name of the object in the place.
+    required: true
+  build:
+    description: What was built, such as a version. It is written on the object.
+    required: true
+  kind:
+    description: release, for the places in .github/universe, or test, for the test places.
+    required: true
+  api-key:
+    description: An Open Cloud key that can run scripts in the places.
+  universe-test-id:
+    description: The universe of the test places.
+  place-test-id:
+    description: The test places of this package, with commas between them.
+  place-test-global-id:
+    description: The test place that has every package.
+
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        ROBLOX_API_KEY: ${{ inputs.api-key }}
+        UNIVERSE_TEST_ID: ${{ inputs.universe-test-id }}
+        PLACE_TEST_ID: ${{ inputs.place-test-id }}
+        PLACE_TEST_GLOBAL_ID: ${{ inputs.place-test-global-id }}
+        FILE: ${{ inputs.file }}
+        BUILD: ${{ inputs.build }}
+        KIND: ${{ inputs.kind }}
+      run: python3 "$GITHUB_ACTION_PATH/deploy.py" "$FILE" "$BUILD" "$KIND"

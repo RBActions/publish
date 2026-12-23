@@ -1,0 +1,68 @@
+# Puts a package into Roblox places after a merge. A merged release/ branch goes to the places in .github/universe.
+# Any other merge, and a run by hand, goes to the test places.
+name: Deploy
+
+on:
+  workflow_call:
+    secrets:
+      ROBLOX_API_KEY:
+        description: An Open Cloud key that can run scripts in the places.
+      UNIVERSE_TEST_ID:
+        description: The universe of the test places. Without it a merge that is no release changes no place.
+      PLACE_TEST_ID:
+        description: The test places of this package, with commas between them.
+      PLACE_TEST_GLOBAL_ID:
+        description: The test place that has every package.
+
+permissions:
+  contents: read
+
+# One at a time and in order. A pull request that was closed without a merge must not push a waiting run out.
+concurrency:
+  group: >-
+    deploy-${{ github.event_name == 'pull_request' && !github.event.pull_request.merged && github.run_id
+    || startsWith(github.head_ref, 'release/') && 'release' || 'test' }}
+
+jobs:
+  build:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      github.event.pull_request.merged && github.event.pull_request.base.ref == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      file: ${{ steps.build.outputs.file }}
+      name: ${{ steps.name.outputs.name }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.merge_commit_sha || github.sha }}
+      - id: build
+        uses: RBActions/publish/build@master
+      - id: name
+        run: echo "name=$(jq -er .version package.json) $(git rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: package
+          path: ${{ steps.build.outputs.file }}
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.merge_commit_sha || github.sha }}
+      - uses: actions/download-artifact@v8
+        with:
+          name: package
+      - uses: RBActions/publish/deploy@master
+        with:
+          file: ${{ needs.build.outputs.file }}
+          build: ${{ needs.build.outputs.name }}
+          kind: ${{ startsWith(github.head_ref, 'release/') && 'release' || 'test' }}
+          api-key: ${{ secrets.ROBLOX_API_KEY }}
+          universe-test-id: ${{ secrets.UNIVERSE_TEST_ID }}
+          place-test-id: ${{ secrets.PLACE_TEST_ID }}
+          place-test-global-id: ${{ secrets.PLACE_TEST_GLOBAL_ID }}
