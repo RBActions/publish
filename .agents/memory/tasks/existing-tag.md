@@ -1,6 +1,6 @@
 # Existing tag
 
-**Status:** in progress
+**Status:** done
 
 ## Goal
 
@@ -20,9 +20,9 @@ A tag that exists is left alone. So is a GitHub release that already has the fil
 
 | # | Title | Scope | Branch | Files / areas | PR |
 |---|---|---|---|---|---|
-| 1 | Plan the skip of an existing tag | This record | `plan/existing-tag` | `.agents/memory/tasks/existing-tag.md` | |
-| 2 | Skip a tag and a release that exist | Tag and publish workflows | `fix/existing-tag` | `.github/workflows/`, `README.md` | |
-| 3 | Release 0.2.1 | Release notes, close the record. Patch: a run that failed now passes | `release/0.2.1` | `wiki/logs/0/2/1/CHANGELOG.md` | |
+| 1 | Plan the skip of an existing tag | This record | `plan/existing-tag` | `.agents/memory/tasks/existing-tag.md` | #9 |
+| 2 | Skip a tag and a release that exist | Tag and publish workflows | `fix/existing-tag` | `.github/workflows/`, `README.md` | #10 |
+| 3 | Release 0.2.1 | Release notes, close the record. Patch: a run that failed now passes | `release/0.2.1` | `wiki/logs/0/2/1/CHANGELOG.md` | #11 |
 
 ## Progress
 
@@ -34,4 +34,9 @@ A tag that exists is left alone. So is a GitHub release that already has the fil
 ### Task 2 — fix/existing-tag
 
 - Landed: `tag.yml` and `publish.yml` skip what exists. Both steps were run by themselves with and without it.
+- Left: nothing.
+
+### Task 3 — release/0.2.1
+
+- Landed: the release notes, the PR column above, and this closing entry.
 - Left: nothing.
