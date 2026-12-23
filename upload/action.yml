@@ -1,0 +1,21 @@
+name: Upload a Roblox package
+description: Uploads package.rbxm as the Roblox package that package.json describes.
+
+inputs:
+  api-key:
+    description: An Open Cloud key that can read and write the assets of the package's owner.
+    required: true
+
+outputs:
+  asset-id:
+    description: The Roblox asset id of the package.
+    value: ${{ steps.upload.outputs.asset-id }}
+
+runs:
+  using: composite
+  steps:
+    - id: upload
+      shell: bash
+      env:
+        ROBLOX_API_KEY: ${{ inputs.api-key }}
+      run: python3 "$GITHUB_ACTION_PATH/upload.py" package.json package.rbxm

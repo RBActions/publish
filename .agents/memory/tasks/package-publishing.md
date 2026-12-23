@@ -33,3 +33,8 @@ A package repository calls one workflow. A pull request is checked. A new versio
 
 - Landed: this record, written before the work.
 - Left: every other task.
+
+### Task 2 — feat/roblox-upload
+
+- Landed: `upload/`, which creates a package for a group or adds a version to it. 5 tests pass against a local server.
+- Left: an upload to Roblox itself.
