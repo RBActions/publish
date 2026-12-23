@@ -11,8 +11,11 @@ The shared GitHub Actions steps that check a Roblox package, upload it to Roblox
 
 | Path | Its one job |
 |---|---|
-| `.github/workflows/package.yml` | The steps a package repository calls: check, build, decide, upload, tag |
+| `.github/workflows/check.yml` | Shared: checks a pull request |
+| `.github/workflows/tag.yml` | Shared: tags a merged release and starts the publishing |
+| `.github/workflows/publish.yml` | Shared: creates the GitHub release with the file, then uploads to Roblox |
 | `.github/workflows/test.yml` | Runs the tests of this repository |
+| `build/action.yml` | Installs the pinned tools and builds `{name}.rbxm` |
 | `upload/action.yml` | Makes `upload.py` a step |
 | `upload/upload.py` | Sends one file to Roblox Open Cloud and waits for the result |
 | `tests/` | Tests, run with `python3 -m unittest discover tests` |
@@ -22,9 +25,12 @@ The shared GitHub Actions steps that check a Roblox package, upload it to Roblox
 ## Rules
 
 * **This repository is public.** Never write a key, package code or the name of a private place in it.
-* **`master` is live.** Every package runs the workflow from `master`, so a merged change reaches all of them at
+* **`master` is live.** Every package runs the workflows from `master`, so a merged change reaches all of them at
   once. A change to `package.json` fields or to the secret needs a change in every package.
-* **Only the `upload` job gets the key.** The job that runs downloaded tools never sees it.
+* **Only the upload step gets the key.** The job that runs downloaded tools never sees it.
+* **The published files can be made again.** `publish.yml` may run many times for one tag and does only what is missing.
+* **A workflow does not start another one by pushing a tag.** GitHub blocks that, so `tag.yml` starts `publish.yml` by
+  name. Keep that file name in the packages.
 * **Never create a package twice.** A new version without `roblox.assetId` must stop. An upload is not sent again
   by itself, because Roblox may have accepted the first one.
 * **No third-party actions.** Use the ones GitHub makes, or a step here.

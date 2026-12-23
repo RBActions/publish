@@ -7,32 +7,72 @@ packages are in several. Keep keys and package code out of it.
 
 ## What it does
 
-| When | What happens |
-|---|---|
-| Pull request | Checks the formatting with StyLua and builds the package with Rojo |
-| Push to the default branch | The same checks. If the version in `package.json` changed, uploads the package to Roblox and creates the tag `v{version}` |
-| **Run workflow** on the Actions page | Uploads the current version if it has no tag yet. Use it when an upload failed |
+| Shared workflow | When | What happens |
+|---|---|---|
+| `check.yml` | Pull request, push to the default branch | Builds the package with Rojo and checks the formatting with StyLua |
+| `tag.yml` | A pull request from a `release/` branch is merged | Creates the tag `v{version}` and starts `publish.yml` |
+| `publish.yml` | Started by `tag.yml`, or by hand for a tag | Creates a GitHub release with the built file, such as `AuraMarket.rbxm`, then uploads it to Roblox |
 
+The upload to Roblox waits until `package.json` names the Roblox group. Until then a release has only the file.
 The upload does not put the package on the Creator Store. It appears among the packages of the group that owns it.
 
 ## Use it in a package
 
-1. Add `.github/workflows/ci.yml`:
+1. Add three files to `.github/workflows/`.
+
+   `check.yml`:
 
    ```yaml
-   name: CI
+   name: Check
 
    on:
      pull_request:
      push:
        branches: [master]
-     workflow_dispatch:
 
    jobs:
-     package:
-       uses: RBActions/publish/.github/workflows/package.yml@master
+     check:
+       uses: RBActions/publish/.github/workflows/check.yml@master
+       permissions:
+         contents: read
+   ```
+
+   `tag.yml`:
+
+   ```yaml
+   name: Tag
+
+   on:
+     pull_request:
+       types: [closed]
+
+   jobs:
+     tag:
+       uses: RBActions/publish/.github/workflows/tag.yml@master
+       permissions:
+         actions: write
+         contents: write
+   ```
+
+   `publish.yml`:
+
+   ```yaml
+   name: Publish
+
+   on:
+     workflow_dispatch:
+       inputs:
+         tag:
+           description: The tag to publish, such as v1.2.0
+           required: true
+
+   jobs:
+     publish:
+       uses: RBActions/publish/.github/workflows/publish.yml@master
        permissions:
          contents: write
+       with:
+         tag: ${{ inputs.tag }}
        secrets:
          ROBLOX_API_KEY: ${{ secrets.ROBLOX_API_KEY }}
    ```
@@ -41,12 +81,8 @@ The upload does not put the package on the Creator Store. It appears among the p
 
    ```json
    {
-     "name": "Membership",
      "version": "0.3.0",
-     "description": "What the package does, shown on Roblox",
-     "roblox": {
-       "groupId": "The Roblox group that owns the package"
-     }
+     "description": "What the package does, shown on Roblox"
    }
    ```
 
@@ -58,13 +94,22 @@ The upload does not put the package on the Creator Store. It appears among the p
    stylua = "JohnnyMorganz/StyLua@2.7.0"
    ```
 
-4. Make `default.project.json` build one object.
-5. Add the repository secret `ROBLOX_API_KEY`: an Open Cloud key with `asset:read` and `asset:write` for the group.
-   [`RBEngine/tools`](https://github.com/RBEngine/tools) can set it in every repository.
-6. After the first upload, copy the asset id from the run's summary to `roblox.assetId` in `package.json`. The next
-   version stops with an error until it is there, because it would become a second package.
+4. Make `default.project.json` build one object. Its `name` is the name of the file and of the Roblox package.
+5. Write the release notes of each version in `wiki/logs/{major}/{minor}/{patch}/CHANGELOG.md`.
 
-Roblox can't move a package to another owner, so check `groupId` before the first upload.
+## Upload to Roblox
+
+1. Add the repository secret `ROBLOX_API_KEY`: an Open Cloud key with `asset:read` and `asset:write` for the group.
+   [`RBEngine/tools`](https://github.com/RBEngine/tools) can set it in every repository.
+2. Add the group to `package.json`. Roblox can't move a package to another owner, so check the id first.
+
+   ```json
+   "roblox": { "groupId": "1234567" }
+   ```
+
+3. On the Actions page, run **Publish** for the newest tag. It uploads only what is not on Roblox yet.
+4. Copy the asset id from the run's summary to `roblox.assetId`. The next version stops with an error until it is
+   there, because it would become a second package.
 
 ## Tests
 

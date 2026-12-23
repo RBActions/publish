@@ -39,3 +39,8 @@ separate step that can run later for the same tag.
 
 - Landed: `build/`, which installs the pinned tools and builds `{name}.rbxm`, and an `upload/` that names the Roblox package like the file.
 - Left: a run on GitHub.
+
+### Task 3 — ci/release-tag
+
+- Landed: `check.yml`, `tag.yml` and `publish.yml` in place of `package.yml`. The step that decides about the upload was run by itself in 5 cases.
+- Left: a run from a package repository.
