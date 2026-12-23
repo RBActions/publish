@@ -36,3 +36,8 @@ A merged package reaches the places that use it, without anyone opening Studio.
 
 - Landed: this record, written before the work.
 - Left: every other task.
+
+### Task 2 — feat/universe-files
+
+- Landed: the reader with its tests, and the check in `check.yml`, which packages without such files skip.
+- Left: nothing.

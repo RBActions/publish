@@ -1,4 +1,4 @@
-# Checks a package: it builds, and its code is formatted.
+# Checks a package: it builds, its code is formatted, and its universe files can be used.
 name: Check
 
 on:
@@ -31,6 +31,10 @@ jobs:
             echo "::error file=package.json::The branch is $BRANCH, but the version in package.json is $version."
             exit 1
           fi
+
+      - name: Check the universe files
+        if: hashFiles('.github/universe/*.json') != ''
+        uses: RBActions/publish/deploy/check@master
 
       - uses: actions/upload-artifact@v7
         with:

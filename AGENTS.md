@@ -18,6 +18,8 @@ The shared GitHub Actions steps that check a Roblox package, upload it to Roblox
 | `build/action.yml` | Installs the pinned tools and builds `{name}.rbxm` |
 | `upload/action.yml` | Makes `upload.py` a step |
 | `upload/upload.py` | Sends one file to Roblox Open Cloud and waits for the result |
+| `deploy/universes.py` | Reads and checks the universe files of a package |
+| `deploy/check/action.yml` | Makes that check a step |
 | `tests/` | Tests, run with `python3 -m unittest discover tests` |
 | `wiki/logs/` | Release notes, one folder per version |
 | `.agents/memory/tasks/` | Task records |
