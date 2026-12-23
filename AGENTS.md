@@ -11,6 +11,7 @@ The shared GitHub Actions steps that check a Roblox package, upload it to Roblox
 
 | Path | Its one job |
 |---|---|
+| `.github/workflows/package.yml` | The steps a package repository calls: check, build, decide, upload, tag |
 | `.github/workflows/test.yml` | Runs the tests of this repository |
 | `upload/action.yml` | Makes `upload.py` a step |
 | `upload/upload.py` | Sends one file to Roblox Open Cloud and waits for the result |
