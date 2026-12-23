@@ -9,6 +9,9 @@ on:
         description: The tag of the version, such as v1.2.0.
         required: true
         type: string
+      group-id:
+        description: The Roblox group that will own the package. Without it nothing is uploaded to Roblox.
+        type: string
     secrets:
       ROBLOX_API_KEY:
         description: An Open Cloud key that can read and write the assets of the package's owner.
@@ -76,8 +79,9 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       TAG: ${{ inputs.tag }}
+      ROBLOX_GROUP_ID: ${{ inputs.group-id }}
     steps:
-      # The Roblox ids come from the default branch, because they can be added after the version was tagged.
+      # The asset id comes from the default branch, because it can be added after the version was tagged.
       - uses: actions/checkout@v7
         with:
           ref: ${{ github.event.repository.default_branch }}
@@ -89,8 +93,8 @@ jobs:
           notes=$(gh release view "$TAG" --json body --jq .body)
           case "$notes" in *"Roblox asset "*) decide false "$TAG is already on Roblox." ;; esac
           if jq -e .roblox.assetId package.json > /dev/null; then decide true "Adding $TAG to the Roblox package."; fi
-          if ! jq -e .roblox.groupId package.json > /dev/null; then
-            decide false "Not uploaded to Roblox: package.json has no roblox.groupId yet."
+          if [ -z "$ROBLOX_GROUP_ID" ]; then
+            decide false "Not uploaded to Roblox: this repository has no variable ROBLOX_GROUP_ID yet."
           fi
           uploaded=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases" --jq '.[] | select(.body // "" | contains("Roblox asset ")) | .tag_name')
           if [ -n "$uploaded" ]; then
@@ -111,6 +115,7 @@ jobs:
         with:
           file: ${{ needs.build.outputs.file }}
           api-key: ${{ secrets.ROBLOX_API_KEY }}
+          group-id: ${{ inputs.group-id }}
 
       - name: Write the asset id in the GitHub release
         if: steps.decide.outputs.upload == 'true'

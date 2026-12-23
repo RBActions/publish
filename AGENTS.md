@@ -26,7 +26,7 @@ The shared GitHub Actions steps that check a Roblox package, upload it to Roblox
 
 * **This repository is public.** Never write a key, package code or the name of a private place in it.
 * **`master` is live.** Every package runs the workflows from `master`, so a merged change reaches all of them at
-  once. A change to `package.json` fields or to the secret needs a change in every package.
+  once. A change to `package.json` fields, the secret or the variable needs a change in every package.
 * **Only the upload step gets the key.** The job that runs downloaded tools never sees it.
 * **The published files can be made again.** `publish.yml` may run many times for one tag and does only what is missing.
 * **A workflow does not start another one by pushing a tag.** GitHub blocks that, so `tag.yml` starts `publish.yml` by

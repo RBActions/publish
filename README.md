@@ -13,7 +13,7 @@ packages are in several. Keep keys and package code out of it.
 | `tag.yml` | A pull request from a `release/` branch is merged | Creates the tag `v{version}`, unless it exists, and starts `publish.yml` |
 | `publish.yml` | Started by `tag.yml`, or by hand for a tag | Creates a GitHub release with the built file, such as `AuraMarket.rbxm`, then uploads it to Roblox. Skips what exists |
 
-The upload to Roblox waits until `package.json` names the Roblox group. Until then a release has only the file.
+The upload to Roblox waits until the repository has the variable `ROBLOX_GROUP_ID`. Until then a release has only the file.
 The upload does not put the package on the Creator Store. It appears among the packages of the group that owns it.
 
 ## Use it in a package
@@ -73,6 +73,7 @@ The upload does not put the package on the Creator Store. It appears among the p
          contents: write
        with:
          tag: ${{ inputs.tag }}
+         group-id: ${{ vars.ROBLOX_GROUP_ID }}
        secrets:
          ROBLOX_API_KEY: ${{ secrets.ROBLOX_API_KEY }}
    ```
@@ -100,16 +101,20 @@ The upload does not put the package on the Creator Store. It appears among the p
 ## Upload to Roblox
 
 1. Add the repository secret `ROBLOX_API_KEY`: an Open Cloud key with `asset:read` and `asset:write` for the group.
-   [`RBEngine/tools`](https://github.com/RBEngine/tools) can set it in every repository.
-2. Add the group to `package.json`. Roblox can't move a package to another owner, so check the id first.
+2. Add the repository variable `ROBLOX_GROUP_ID`: the number of the group that will own the package. Roblox can't move
+   a package to another owner, so check it first.
 
-   ```json
-   "roblox": { "groupId": "1234567" }
-   ```
+   [`RBEngine/tools`](https://github.com/RBEngine/tools) sets both in every repository, with the same group. For a
+   package of another group, change the variable in that repository, under **Settings** > **Secrets and variables** >
+   **Actions** > **Variables**.
 
 3. On the Actions page, run **Publish** for the newest tag. It uploads only what is not on Roblox yet.
-4. Copy the asset id from the run's summary to `roblox.assetId`. The next version stops with an error until it is
-   there, because it would become a second package.
+4. Copy the asset id from the run's summary to `package.json`. The next version stops with an error until it is there,
+   because it would become a second package.
+
+   ```json
+   "roblox": { "assetId": "1234567890" }
+   ```
 
 ## Tests
 
