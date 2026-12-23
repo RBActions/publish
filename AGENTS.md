@@ -35,7 +35,8 @@ The shared GitHub Actions steps that check a Roblox package, put it in places, u
   once. A change to `package.json` fields, the secret or the variable needs a change in every package.
 * **Only the steps that call Roblox get the key.** The job that runs downloaded tools never sees it.
 * **No ids here.** Which places a package goes to is in the private repository of the package, or in its secrets.
-* **A place is more than its packages.** Change only the object of the package, and never upload a whole place.
+* **A place is more than its packages.** Change only the object of the package, and never upload a whole place. The one
+  exception is in `install.luau`: the copies of the player scripts of Roblox that its own run adds.
 * **The published files can be made again.** `publish.yml` may run many times for one tag and does only what is missing.
 * **A workflow does not start another one by pushing a tag.** GitHub blocks that, so `tag.yml` starts `publish.yml` by
   name. Keep that file name in the packages.

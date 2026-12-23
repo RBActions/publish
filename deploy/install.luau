@@ -65,6 +65,31 @@ removeCopies(StarterPlayer, "PlayerModule", 0)
 removeCopies(playerScripts, "RbxCharacterSounds", 1)
 removeCopies(playerScripts and playerScripts:FindFirstChild("RbxCharacterSounds"), "AtomicBinding", 1)
 
+-- The objects that are in one parent most often, which shows what makes a place too big.
+local function mostRepeated()
+	local counts = {}
+	for _, object in game:GetDescendants() do
+		local reached, name = pcall(function()
+			return `{object.Parent:GetFullName()}.{object.Name}`
+		end)
+		if reached then
+			counts[name] = (counts[name] or 0) + 1
+		end
+	end
+	local names = {}
+	for name in counts do
+		table.insert(names, name)
+	end
+	table.sort(names, function(a, b)
+		return counts[a] > counts[b]
+	end)
+	local lines = {}
+	for index = 1, math.min(5, #names) do
+		table.insert(lines, `{counts[names[index]]} x {names[index]}`)
+	end
+	return table.concat(lines, ", ")
+end
+
 -- A failed save can show up as an error in the log only.
 local problems = {}
 LogService.MessageOut:Connect(function(message, kind)
@@ -83,6 +108,6 @@ if #problems > 0 then
 	pcall(function()
 		claims:RemoveAsync(place)
 	end)
-	error(table.concat(problems, " | "), 0)
+	error(`{table.concat(problems, " | ")} Most repeated: {mostRepeated()}`, 0)
 end
 return "saved"
