@@ -53,10 +53,14 @@ jobs:
       - uses: actions/download-artifact@v8
         with:
           name: package
-      - name: Create the GitHub release
+      - name: Create the GitHub release, unless it exists
         run: |
-          if gh release view "$TAG" > /dev/null 2>&1; then
-            gh release upload "$TAG" "$FILE" --clobber
+          if files=$(gh release view "$TAG" --json assets --jq '.assets[].name'); then
+            if grep -qxF "$FILE" <<< "$files"; then
+              echo "::notice::The release $TAG already has $FILE, so it stays as it is."
+            else
+              gh release upload "$TAG" "$FILE"
+            fi
             exit
           fi
           version=${TAG#v}
