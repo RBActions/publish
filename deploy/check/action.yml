@@ -1,0 +1,8 @@
+name: Check the universe files
+description: Stops when a file in .github/universe can't be used.
+
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: python3 "$GITHUB_ACTION_PATH/../universes.py" .github/universe

@@ -9,7 +9,7 @@ packages are in several. Keep keys and package code out of it.
 
 | Shared workflow | When | What happens |
 |---|---|---|
-| `check.yml` | Pull request, push to the default branch | Builds the package with Rojo and checks the formatting with StyLua |
+| `check.yml` | Pull request, push to the default branch | Builds the package with Rojo and checks the formatting with StyLua and the files in `.github/universe/` |
 | `tag.yml` | A pull request from a `release/` branch is merged | Creates the tag `v{version}`, unless it exists, and starts `publish.yml` |
 | `publish.yml` | Started by `tag.yml`, or by hand for a tag | Creates a GitHub release with the built file, such as `AuraMarket.rbxm`, then uploads it to Roblox. Skips what exists |
 
@@ -97,6 +97,19 @@ The upload does not put the package on the Creator Store. It appears among the p
 
 4. Make `default.project.json` build one object. Its `name` is the name of the file and of the Roblox package.
 5. Write the release notes of each version in `wiki/logs/{major}/{minor}/{patch}/CHANGELOG.md`.
+
+## Say in which places a package goes
+
+Each game is one file, `.github/universe/{universe_name}.json`, in the repository of the package:
+
+```json
+{
+  "universe-id": "1234567890",
+  "place-id": ["2345678901", "3456789012"]
+}
+```
+
+The file name is only for people. An empty id is skipped, so a file can wait for its ids.
 
 ## Upload to Roblox
 
