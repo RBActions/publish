@@ -1,6 +1,6 @@
 # Roblox group id
 
-**Status:** in progress
+**Status:** done
 
 ## Goal
 
@@ -22,9 +22,9 @@ Each package repository says which Roblox group owns its package, without a comm
 
 | # | Title | Scope | Branch | Files / areas | PR |
 |---|---|---|---|---|---|
-| 1 | Plan the Roblox group id | This record | `plan/group-id` | `.agents/memory/tasks/group-id.md` | |
-| 2 | Read the Roblox group from the repository | Publish workflow, upload step, docs | `feat/group-id` | `.github/workflows/publish.yml`, `upload/`, `tests/`, `README.md` | |
-| 3 | Release 0.3.0 | Release notes, close the record. Minor: the group moved out of `package.json` | `release/0.3.0` | `wiki/logs/0/3/0/CHANGELOG.md` | |
+| 1 | Plan the Roblox group id | This record | `plan/group-id` | `.agents/memory/tasks/group-id.md` | #12 |
+| 2 | Read the Roblox group from the repository | Publish workflow, upload step, docs | `feat/group-id` | `.github/workflows/publish.yml`, `upload/`, `tests/`, `README.md` | #13 |
+| 3 | Release 0.3.0 | Release notes, close the record. Minor: the group moved out of `package.json` | `release/0.3.0` | `wiki/logs/0/3/0/CHANGELOG.md` | #14 |
 
 ## Progress
 
@@ -37,3 +37,8 @@ Each package repository says which Roblox group owns its package, without a comm
 
 - Landed: `publish.yml` takes `group-id`, and the upload reads it from `ROBLOX_GROUP_ID`. The tests pass, and the step that decides was run by itself in five cases.
 - Left: the packages have to pass the variable in their own `publish.yml`.
+
+### Task 3 — release/0.3.0
+
+- Landed: the release notes, the PR column above, and this closing entry.
+- Left: nothing.
