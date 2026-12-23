@@ -33,3 +33,8 @@ A place takes a package however often one went there before.
 
 - Landed: this record, written before the work.
 - Left: every other task.
+
+### Task 2 — fix/script-copies
+
+- Landed: removal of the copies, and a clear message.
+- Left: a run on the shared test place, after the merge.

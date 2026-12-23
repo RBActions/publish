@@ -126,7 +126,7 @@ class DeployTest(unittest.TestCase):
         failed = (200, {"path": "tasks/1", "state": "FAILED", "error": {"message": "not allowed"}})
         with self.assertRaisesRegex(deploy.DeployError, "not in every place"):
             self.deploy((403, {"message": "no permission"}), failed, done("saved"))
-        for text in ("place 2: Roblox answered HTTP 403", "luau-execution-sessions", "place 3: not allowed"):
+        for text in ("place 2: Roblox answered HTTP 403", "luau-execution-sessions", "place 3: not allowed", "over 8 MB"):
             self.assertIn(text, self.printed)
         self.assertIn("is in test, place 9.", self.printed)
 

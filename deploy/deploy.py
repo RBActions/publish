@@ -37,7 +37,7 @@ HELP = {
 }
 SAVE_HELP = (
     'The place needs "Allow place to be updated using Save Place API" in its settings, and nobody in it with Team '
-    "Create."
+    'Create. "Form data is null" means that the place is over 8 MB, which is the most that a script can save.'
 )
 
 

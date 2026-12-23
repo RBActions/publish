@@ -150,7 +150,7 @@ A test universe has player data of its own, so try the update from the old versi
 3. Press **Run workflow**. An older version works the same way, to go back.
 
 The object in `ServerScriptService` with the name of the package is replaced, or added. Nothing else in the place
-changes. The place is then saved and published, so new servers run the new version. Servers that are already running
+changes, except that extra copies of the player scripts of Roblox go, which each run would add again. The place is then saved and published, so new servers run the new version. Servers that are already running
 keep the old one until they restart.
 
 Set this up once:
@@ -172,6 +172,8 @@ Good to know:
 * It starts from the newest saved version of the place and publishes the result. Changes that someone saved in Studio
   without publishing go live with it.
 * Roblox refuses to save while someone edits the place with Team Create. Close Studio and run the job again.
+* A script can save a place of up to 8 MB. A bigger one fails with "Form data is null", and the message names what is
+  in the place most often.
 * Two packages can go to one place at the same time. The second one waits and starts from the new version.
 * A place that failed does not stop the others. **Re-run jobs** on the Actions page tries again.
 
