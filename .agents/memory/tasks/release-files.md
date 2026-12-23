@@ -1,6 +1,6 @@
 # Release files
 
-**Status:** in progress
+**Status:** done
 
 ## Goal
 
@@ -23,10 +23,10 @@ separate step that can run later for the same tag.
 
 | # | Title | Scope | Branch | Files / areas | PR |
 |---|---|---|---|---|---|
-| 1 | Plan the release files | This record | `plan/release-files` | `.agents/memory/tasks/release-files.md` | |
-| 2 | Build a package under its own name | A build step, and an upload that takes the file | `feat/named-build` | `build/`, `upload/`, `tests/` | |
-| 3 | Check, tag and publish in three workflows | One shared workflow for each job, in place of `package.yml` | `ci/release-tag` | `.github/workflows/`, `README.md`, `AGENTS.md` | |
-| 4 | Release 0.2.0 | Release notes, close the record. Minor below 1.0: the workflow to call has changed | `release/0.2.0` | `wiki/logs/0/2/0/CHANGELOG.md` | |
+| 1 | Plan the release files | This record | `plan/release-files` | `.agents/memory/tasks/release-files.md` | #5 |
+| 2 | Build a package under its own name | A build step, and an upload that takes the file | `feat/named-build` | `build/`, `upload/`, `tests/` | #6 |
+| 3 | Check, tag and publish in three workflows | One shared workflow for each job, in place of `package.yml` | `ci/release-tag` | `.github/workflows/`, `README.md`, `AGENTS.md` | #7 |
+| 4 | Release 0.2.0 | Release notes, close the record. Minor below 1.0: the workflow to call has changed | `release/0.2.0` | `wiki/logs/0/2/0/CHANGELOG.md` | #8 |
 
 ## Progress
 
@@ -44,3 +44,8 @@ separate step that can run later for the same tag.
 
 - Landed: `check.yml`, `tag.yml` and `publish.yml` in place of `package.yml`. The step that decides about the upload was run by itself in 5 cases.
 - Left: a run from a package repository.
+
+### Task 4 — release/0.2.0
+
+- Landed: the release notes, the PR column above, and this closing entry.
+- Left: nothing. The first run is recorded in the package that makes it.
