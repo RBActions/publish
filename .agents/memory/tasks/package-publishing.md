@@ -1,6 +1,6 @@
 # Package publishing
 
-**Status:** in progress
+**Status:** done
 
 ## Goal
 
@@ -22,10 +22,10 @@ A package repository calls one workflow. A pull request is checked. A new versio
 
 | # | Title | Scope | Branch | Files / areas | PR |
 |---|---|---|---|---|---|
-| 1 | Plan the shared publishing steps | This record | `plan/package-publishing` | `.agents/memory/tasks/package-publishing.md` | |
-| 2 | Upload a package to Roblox | The upload step and its tests | `feat/roblox-upload` | `upload/`, `tests/`, `.github/workflows/test.yml`, `README.md`, `AGENTS.md` | |
-| 3 | Check, upload and tag a package | The workflow the packages call | `ci/package-workflow` | `.github/workflows/package.yml`, `README.md`, `AGENTS.md` | |
-| 4 | Release 0.1.0 | Release notes, close the record. Minor: the first version | `release/0.1.0` | `wiki/logs/0/1/0/CHANGELOG.md` | |
+| 1 | Plan the shared publishing steps | This record | `plan/package-publishing` | `.agents/memory/tasks/package-publishing.md` | #1 |
+| 2 | Upload a package to Roblox | The upload step and its tests | `feat/roblox-upload` | `upload/`, `tests/`, `.github/workflows/test.yml`, `README.md`, `AGENTS.md` | #2 |
+| 3 | Check, upload and tag a package | The workflow the packages call | `ci/package-workflow` | `.github/workflows/package.yml`, `README.md`, `AGENTS.md` | #3 |
+| 4 | Release 0.1.0 | Release notes, close the record. Minor: the first version | `release/0.1.0` | `wiki/logs/0/1/0/CHANGELOG.md` | #4 |
 
 ## Progress
 
@@ -43,3 +43,8 @@ A package repository calls one workflow. A pull request is checked. A new versio
 
 - Landed: `.github/workflows/package.yml`. The step that decides whether a version is new was run by itself in 12 cases.
 - Left: a run from a package repository, and an upload to Roblox.
+
+### Task 4 — release/0.1.0
+
+- Landed: the release notes, the PR column above, and this closing entry.
+- Left: nothing. The first real upload is recorded in the package that makes it.
