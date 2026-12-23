@@ -11,6 +11,7 @@ local LogService = game:GetService("LogService")
 local MemoryStoreService = game:GetService("MemoryStoreService")
 local SerializationService = game:GetService("SerializationService")
 local ServerScriptService = game:GetService("ServerScriptService")
+local StarterPlayer = game:GetService("StarterPlayer")
 
 local CLAIM_SECONDS = 600 -- longer than a task can run
 
@@ -44,6 +45,25 @@ if old then
 end
 package:SetAttribute("Build", BUILD)
 package.Parent = ServerScriptService
+
+-- Every task adds the player scripts of Roblox to its copy of the place, also when they are there already. Saved each
+-- time, they grew one place past the 8 MB that a script can save. So of each only the first one stays, and none
+-- directly in StarterPlayer: nothing reads them there, and a game keeps its own PlayerModule in StarterPlayerScripts.
+local function removeCopies(parent, name, kept)
+	for _, child in if parent then parent:GetChildren() else {} do
+		if child.Name == name and child:IsA("LuaSourceContainer") then
+			if kept > 0 then
+				kept -= 1
+			else
+				child:Destroy()
+			end
+		end
+	end
+end
+local playerScripts = StarterPlayer:FindFirstChildOfClass("StarterPlayerScripts")
+removeCopies(StarterPlayer, "PlayerModule", 0)
+removeCopies(playerScripts, "RbxCharacterSounds", 1)
+removeCopies(playerScripts and playerScripts:FindFirstChild("RbxCharacterSounds"), "AtomicBinding", 1)
 
 -- A failed save can show up as an error in the log only.
 local problems = {}
