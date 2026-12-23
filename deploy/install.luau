@@ -1,0 +1,68 @@
+-- Runs in a Roblox place, started by deploy.py, which puts these in front:
+--   PACKAGE  the name of the package
+--   BUILD    what was built, for people who look at the object in the place
+--   MODEL    the .rbxm file as Base64
+-- It replaces that one object in ServerScriptService, then saves and publishes the place.
+-- Returns "saved", or "stale" when another package saved the place meanwhile.
+
+local AssetService = game:GetService("AssetService")
+local EncodingService = game:GetService("EncodingService")
+local LogService = game:GetService("LogService")
+local MemoryStoreService = game:GetService("MemoryStoreService")
+local SerializationService = game:GetService("SerializationService")
+local ServerScriptService = game:GetService("ServerScriptService")
+
+local CLAIM_SECONDS = 600 -- longer than a task can run
+
+local objects = SerializationService:DeserializeInstancesAsync(EncodingService:Base64Decode(buffer.fromstring(MODEL)))
+local package = objects[1]
+assert(#objects == 1 and package.Name == PACKAGE, `the file must hold one object named {PACKAGE}`)
+local old = ServerScriptService:FindFirstChild(PACKAGE)
+assert(
+	old == nil or old.ClassName == package.ClassName,
+	`ServerScriptService.{PACKAGE} is not this package, so it stays. Rename or remove it first`
+)
+
+-- This task has a copy of the place. When another one saved since, saving this copy would undo that. So only one
+-- task may save each version of a place.
+local claims = MemoryStoreService:GetHashMap("PackageDeploys")
+local place = tostring(game.PlaceId)
+local version = game.PlaceVersion
+local reached, claim = pcall(function()
+	return claims:UpdateAsync(place, function(saved)
+		return if saved and saved >= version then nil else version
+	end, CLAIM_SECONDS)
+end)
+if not reached then
+	print(`Could not check for other packages: {claim}`)
+elseif claim == nil and version > 0 then
+	return "stale"
+end
+
+if old then
+	old:Destroy()
+end
+package:SetAttribute("Build", BUILD)
+package.Parent = ServerScriptService
+
+-- A failed save can show up as an error in the log only.
+local problems = {}
+LogService.MessageOut:Connect(function(message, kind)
+	if kind == Enum.MessageType.MessageError then
+		table.insert(problems, message)
+	end
+end)
+local saved, reason = pcall(function()
+	AssetService:SavePlaceAsync()
+end)
+task.wait(1)
+if not saved then
+	table.insert(problems, tostring(reason))
+end
+if #problems > 0 then
+	pcall(function()
+		claims:RemoveAsync(place)
+	end)
+	error(table.concat(problems, " | "), 0)
+end
+return "saved"
